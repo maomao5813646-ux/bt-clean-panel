@@ -10,7 +10,10 @@ if phase == "log" then
     local status = tostring(ngx.var.upstream_status or ""):match("(%d%d%d)%s*$")
     if status == "429" then
         dict:set("block:" .. key, true, 5)
-    elseif status == "404" then
+    elseif status == "404" or (status == "200" and
+        (ngx.var.upstream_http_content_type or ""):lower():match("^text/html%f[%W]") and
+        (ngx.var.upstream_http_content_disposition or "") == "" and
+        ({csv=true,bin=true,parquet=true})[ngx.var.uri:lower():match("%.([a-z0-9]+)$")]) then
         local seen = "seen:" .. key .. ":" .. ngx.md5(ngx.var.uri)
         if dict:add(seen, true, 30) then
             local count = dict:incr("count:" .. key, 1, 0, 30)

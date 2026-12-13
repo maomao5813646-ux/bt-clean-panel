@@ -9,7 +9,10 @@ source IP is required in X-Real-IP, and only peers already in the ingress allowl
 are trusted. The existing allow/deny ACL remains unchanged. Never expose this
 ingress to arbitrary clients that can forge X-Real-IP.
 
-The key is source IP plus hostname. Twenty distinct upstream 404 paths within
+The key is source IP plus hostname. Count upstream 404 paths and also upstream
+200 responses for .csv, .bin and .parquet paths when the type is text/html
+and Content-Disposition is absent or empty. This is a rate signal, not a
+permanent file block or a rewrite of the response. Twenty distinct paths within
 30 seconds suppress eligible requests for 30 seconds. An upstream 429 suppresses
 eligible requests for five seconds. Suppressed requests return 429/no-store,
 Retry-After 30 and X-BT-Origin-Guard: miss-budget without reaching the origin.

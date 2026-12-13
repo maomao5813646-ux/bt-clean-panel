@@ -34,6 +34,17 @@ for i=1,25 do assert(request('192.0.2.3','/same.json','404')==nil) end
 assert(request('2001:db8::1','/test.json','429')==nil)
 assert(request('2001:db8::1','/next.json','200')==429)
 assert(request('not-an-ip','/test.json','429')==nil)
+local html = {upstream_http_content_type='text/html; charset=utf-8'}
+for i=1,25 do
+ assert(not request('192.0.2.6','/d'..i..'.csv','200',{upstream_http_content_type='text/csv'}))
+ assert(not request('192.0.2.7','/d'..i..'.bin','200',{upstream_http_content_type='text/html',upstream_http_content_disposition='attachment'}))
+ assert(not request('192.0.2.9','/d'..i..'.json','200',html))
+end
+for i=1,20 do
+ local ext = ({'.CSV','.bin','.parquet'})[1+i%3]
+ assert(not request('192.0.2.8','/d'..i..ext,'200',html))
+end
+assert(request('192.0.2.8','/next.bin','200')==429)
 fail_incr=true
 assert(request('192.0.2.4','/x.json','404')==nil)
 print('PASS: distinct misses, upstream 429, visitor/host isolation, crawler and private bypass, IPv6, invalid IP, allocation failure')
